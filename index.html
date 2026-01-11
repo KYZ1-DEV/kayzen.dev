@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kayzen Ocanner | Fullstack Developer</title>
+    <link rel="shortcut icon" href="asset/icon.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['Courier Prime', 'monospace'],
+                    },
+                    colors: {
+                        primary: '#ecd44c', // Gold
+                        dark: '#0f172a', // Slate 900
+                        darker: '#020617', // Slate 950
+                        surface: '#1e293b', // Slate 800
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'shine': 'shine 1s',
+                        'spin-slow': 'spin 12s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'blink': 'blink 1s step-end infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        shine: {
+                            '100%': { left: '125%' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ecd44c; }
+        
+        /* Glassmorphism Utility */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .glass-high {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Shine Effect for Buttons */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        .btn-shine:hover::after {
+            left: 100%;
+            transition: 0.7s;
+        }
+
+        /* Utility for loading spinner */
+        .loader {
+            border: 3px solid rgba(0,0,0,0.1);
+            border-radius: 50%;
+            border-top: 3px solid #000;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Active Link Highlight - Modified for new effect */
+        .nav-link.active span.text-content {
+            color: #ecd44c;
+            text-shadow: 0 0 10px rgba(236, 212, 76, 0.3);
+        }
+        .nav-link.active span.underline-bar {
+            transform: scaleX(1);
+        }
+
+        /* Swiper Custom Pagination */
+        .swiper-slide {
+            opacity: 0.4;
+            transition: opacity 0.5s ease;
+        }
+        .swiper-slide-active {
+            opacity: 1;
+        }
+
+        /* Tech Pill Styles */
+        .tech-pill {
+            transition: all 0.3s ease;
+        }
+        .tech-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(236, 212, 76, 0.2);
+            border-color: rgba(236, 212, 76, 0.5);
+        }
+    </style>
+    <!-- Alpine.js -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-darker text-slate-300 font-sans antialiased overflow-x-hidden selection:bg-primary selection:text-black relative">
+
+    <!-- Decorative Background Blobs -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-primary/10 rounded-full mix-blend-overlay filter blur-3xl opacity-30 animate-blob"></div>
+        <div class="absolute top-0 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full mix-blend-overlay filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-purple-500/10 rounded-full mix-blend-overlay filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav x-data="{ open: false, scrolled: false }" 
+         @scroll.window="scrolled = (window.pageYOffset > 20)"
+         :class="{'glass-high shadow-lg py-3': scrolled, 'bg-transparent py-5': !scrolled}"
+         class="fixed w-full z-50 transition-all duration-500 top-0">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-white tracking-wider flex items-center gap-2 group">
+                Kayzen<span class="text-primary  transition-all duration-300 rounded-full">.dev</span>
+            </a>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex space-x-2 text-sm font-semibold uppercase tracking-widest" id="desktop-menu">
+                <a href="#home" class="nav-link relative group px-4 py-2 overflow-hidden rounded-lg">
+                    <span class="text-content relative z-10 group-hover:text-primary transition duration-300">Home</span>
+                </a>
+                <a href="#about" class="nav-link relative group px-4 py-2 overflow-hidden rounded-lg">
+                    <span class="text-content relative z-10 group-hover:text-primary transition duration-300">About</span>
+                </a>
+                <a href="#projects" class="nav-link relative group px-4 py-2 overflow-hidden rounded-lg">
+                    <span class="text-content relative z-10 group-hover:text-primary transition duration-300">Projects</span>
+                </a>
+                <a href="#contact" class="nav-link relative group px-4 py-2 overflow-hidden rounded-lg">
+                    <span class="text-content relative z-10 group-hover:text-primary transition duration-300">Contact</span>
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button @click="open = !open" class="md:hidden text-2xl text-white focus:outline-none hover:text-primary transition">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div x-show="open" 
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-5"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-5"
+             class="md:hidden glass absolute w-full border-t border-slate-800 shadow-xl backdrop-blur-xl">
+            <div class="flex flex-col p-6 space-y-4">
+                <a @click="open = false" href="#home" class="block hover:text-primary font-semibold transition pl-2 border-l-2 border-transparent hover:border-primary hover:bg-white/5 py-2">Home</a>
+                <a @click="open = false" href="#about" class="block hover:text-primary font-semibold transition pl-2 border-l-2 border-transparent hover:border-primary hover:bg-white/5 py-2">About</a>
+                <a @click="open = false" href="#projects" class="block hover:text-primary font-semibold transition pl-2 border-l-2 border-transparent hover:border-primary hover:bg-white/5 py-2">Projects</a>
+                <a @click="open = false" href="#contact" class="block hover:text-primary font-semibold transition pl-2 border-l-2 border-transparent hover:border-primary hover:bg-white/5 py-2">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        
+        <div class="container mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-12 items-center">
+            
+            <!-- Text Content -->
+            <div data-aos="fade-right" class="text-center md:text-left order-2 md:order-1">
+                <div class="inline-block px-4 py-1.5 mb-6 text-xs font-semibold tracking-wider text-primary uppercase bg-primary/10 rounded-full border border-primary/20 backdrop-blur-sm shadow-[0_0_15px_rgba(236,212,76,0.1)]">
+                    Fullstack Developer
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+                    Hello, I'm <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary via-yellow-200 to-primary bg-[length:200%_auto] animate-[shine_3s_linear_infinite]">
+                        Kayzen Ocanner
+                    </span>
+                </h1>
+                
+                <!-- Typewriter Effect Container -->
+                <div class="h-24 md:h-20 mb-1">
+                    <p class="text-slate-400 text-xl md:text-2xl leading-relaxed max-w-2xl mx-auto md:mx-0 font-light">
+                        <span id="typewriter-text" class="text-slate-200"></span><span class="animate-blink text-primary">|</span>
+                    </p>
+                </div>
+
+                <div class="flex flex-col md:flex-row justify-center md:justify-start ml-5">
+                    <!-- CTA Button with Shine Effect -->
+                    <a href="#projects" class="btn-shine px-10 py-5 bg-primary text-black font-bold rounded-lg transition transform hover:-translate-y-1 shadow-[0_0_20px_rgba(236,212,76,0.4)] hover:shadow-[0_0_30px_rgba(236,212,76,0.6)]">
+                        View Projects
+                    </a>
+                </div>
+            </div>
+
+            <!-- Image/Avatar (Upgraded Animation) -->
+            <div data-aos="fade-left" class="order-1 md:order-2 flex justify-center relative">
+                <div class="relative w-72 h-72 md:w-[28rem] md:h-[28rem] group">
+                    <!-- Rotating Ring -->
+                    <div class="absolute inset-0 rounded-full border-[3px] border-dashed border-white/30 animate-spin-slow group-hover:border-white/60 transition-colors duration-500"></div>
+                    
+                    <!-- Back Glow -->
+                    <div class="absolute inset-6 bg-primary/20 rounded-full blur-[50px] animate-pulse"></div>
+
+                    <!-- Main Image with Float -->
+                    <div class="absolute inset-4 rounded-full overflow-hidden border-4 border-slate-800/80 shadow-2xl z-10 animate-float bg-darker">
+                            <!-- Overlay gradient -->
+                            <div class="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent mix-blend-overlay z-20 opacity-50 group-hover:opacity-0 transition duration-500"></div>
+                            
+                            <!-- Image -->
+                            <img src="asset/me.jpg" 
+                                alt="Profile" 
+                                class="w-full h-full object-cover transition duration-700 group-hover:scale-110 grayscale-0 group-hover:grayscale-0">
+                    </div>
+
+                    <!-- Floating Tech Icons -->
+                    <div class="absolute top-0 right-4 z-20 animate-[float_4s_ease-in-out_infinite] delay-1000">
+                        <div class="glass p-3 md:p-4 rounded-2xl shadow-[0_0_20px_rgba(236,212,76,0.2)] border border-primary/20 backdrop-blur-md">
+                            <!-- <i class="fas fa-bolt text-3xl md:text-4xl text-yellow-400 drop-shadow-lg"></i> -->
+                                <img src="asset/livewire.svg"
+                                alt="Livewire"
+                                class="w-17 h-17 pt-3 drop-shadow-lg">
+                        </div>
+                    </div>
+                    
+                    <div class="absolute bottom-8 left-0 z-20 animate-[float_5s_ease-in-out_infinite] delay-0">
+                          <div class="glass p-3 md:p-4 rounded-2xl shadow-[0_0_20px_rgba(236,212,76,0.2)] border border-primary/20 backdrop-blur-md">
+                            <i class="fab fa-laravel text-3xl md:text-4xl text-red-500 drop-shadow-lg"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="py-20 relative z-10">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">About <span class="text-primary drop-shadow-[0_0_10px_rgba(236,212,76,0.5)]">Me</span></h2>
+                <div class="w-20 h-1 bg-gradient-to-r from-transparent via-primary to-transparent mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <!-- Description -->
+                <div data-aos="fade-right" class="space-y-6 text-slate-300 leading-relaxed text-lg">
+                    <p>
+                        I am a <span class="text-white font-semibold">Fullstack Developer</span> based in Pangandaran, Indonesia. Currently pursuing my education in Software Engineering (RPL), I have cultivated a deep passion for building robust and scalable web applications.
+                    </p>
+                    <p>
+                        My expertise lies in the <span class="text-primary font-mono">TALL Stack</span> ecosystem. I specialize in crafting seamless user experiences using <span class="text-white">Livewire</span> and <span class="text-white">Alpine.js</span>, backed by the powerful <span class="text-white">Laravel</span> framework. I am dedicated to writing clean, maintainable code and solving complex problems with efficient digital solutions.
+                    </p>
+                    <div class="pt-4">
+                        <a href="#contact" class="inline-flex items-center gap-2 text-primary hover:text-white transition font-semibold group">
+                            Let's discuss a project 
+                            <i class="fas fa-arrow-right transform group-hover:translate-x-1 transition"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Technologies / Tech Stack Card -->
+                <div data-aos="fade-left" class="relative group">
+                    <div class="absolute inset-0 bg-primary rounded-2xl transform rotate-2 group-hover:rotate-3 transition opacity-20 blur-xl"></div>
+                    
+                    <div class="glass p-8 rounded-2xl relative z-10 border border-white/10 bg-darker/50">
+                        <h3 class="text-xl font-bold text-white mb-6 border-b border-white/10 pb-4 flex items-center gap-3">
+                            <i class="fas fa-code text-primary text-xl"></i> 
+                            Technologies & Tools
+                        </h3>
+                        
+                        <p class="text-sm text-slate-400 mb-6">Some technologies and practices I'm familiar with...</p>
+
+                        <div class="flex gap-3 flex-wrap">
+                            <!-- Tech Pills -->
+                            <div class="tech-pill flex relative overflow-hidden rounded-lg border border-primary/30 shadow-lg bg-white/5 backdrop-blur-sm group/pill cursor-default">
+                                <div class="py-2 px-4 z-10 flex items-center gap-2">
+                                    <i class="fab fa-laravel text-red-500"></i>
+                                    <p class="text-white text-sm font-medium">Laravel</p>
+                                </div>
+                                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover/pill:opacity-100 transition"></div>
+                            </div>
+
+                            <div class="tech-pill flex relative overflow-hidden rounded-lg border border-primary/30 shadow-lg bg-white/5 backdrop-blur-sm group/pill cursor-default">
+                                <div class="py-2 px-4 z-10 flex items-center gap-2">
+                                    <img src="asset/livewire.svg"
+                                        alt="Livewire"
+                                        class="w-7 h-7 pt-1">
+                                    <p class="text-white text-sm font-medium">Livewire</p>
+                                </div>
+                                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover/pill:opacity-100 transition"></div>
+                            </div>
+
+                            <div class="tech-pill flex relative overflow-hidden rounded-lg border border-primary/30 shadow-lg bg-white/5 backdrop-blur-sm group/pill cursor-default">
+                                <div class="py-2 px-4 z-10 flex items-center gap-2">
+                                    <i class="fab fa-css3 text-blue-500"></i>
+                                    <p class="text-white text-sm font-medium">Tailwind CSS</p>
+                                </div>
+                                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover/pill:opacity-100 transition"></div>
+                            </div>
+
+                            <div class="tech-pill flex relative overflow-hidden rounded-lg border border-primary/30 shadow-lg bg-white/5 backdrop-blur-sm group/pill cursor-default">
+                                <div class="py-2 px-4 z-10 flex items-center gap-2">
+                                    <i class="fab fa-node-js text-yellow-300"></i>
+                                    <p class="text-white text-sm font-medium">Alpine.js</p>
+                                </div>
+                                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover/pill:opacity-100 transition"></div>
+                            </div>
+
+                            <div class="tech-pill flex relative overflow-hidden rounded-lg border border-primary/30 shadow-lg bg-white/5 backdrop-blur-sm group/pill cursor-default">
+                                <div class="py-2 px-4 z-10 flex items-center gap-2">
+                                    <i class="fab fa-php text-purple-400"></i>
+                                    <p class="text-white text-sm font-medium">PHP</p>
+                                </div>
+                                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover/pill:opacity-100 transition"></div>
+                            </div>
+
+                            <div class="tech-pill flex relative overflow-hidden rounded-lg border border-primary/30 shadow-lg bg-white/5 backdrop-blur-sm group/pill cursor-default">
+                                <div class="py-2 px-4 z-10 flex items-center gap-2">
+                                    <i class="fas fa-database text-orange-400"></i>
+                                    <p class="text-white text-sm font-medium">MySQL</p>
+                                </div>
+                                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover/pill:opacity-100 transition"></div>
+                            </div>
+
+                            <div class="tech-pill flex relative overflow-hidden rounded-lg border border-primary/30 shadow-lg bg-white/5 backdrop-blur-sm group/pill cursor-default">
+                                <div class="py-2 px-4 z-10 flex items-center gap-2">
+                                    <i class="fab fa-git-alt text-red-400"></i>
+                                    <p class="text-white text-sm font-medium">Git</p>
+                                </div>
+                                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover/pill:opacity-100 transition"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROJECTS SHOWCASE SECTION -->
+    <section id="projects" class="py-24 relative z-10 overflow-hidden">
+        <div class="container mx-auto px-6">
+            
+            <!-- Header & Controls -->
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8" data-aos="fade-down">
+                <div class="max-w-xl">
+                    <h2 class="text-4xl md:text-6xl font-bold text-white mb-4">
+                        Project <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary via-yellow-200 to-primary animate-[shine_3s_linear_infinite]">
+                            Showcase
+                        </span>
+                    </h2>
+                    <p class="text-slate-400 text-lg border-l-4 border-primary pl-4">
+                        A collection of selected works combining aesthetics, functionality, and high performance.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-6">
+                     <div class="text-2xl font-mono text-primary font-bold tracking-widest" id="projectCounter">01 / 03</div>
+                     <div class="flex gap-3">
+                         <button id="prevBtn" class="group w-14 h-14 rounded-full glass flex items-center justify-center text-white hover:bg-primary hover:text-black transition-all duration-300 focus:outline-none disabled:opacity-30 disabled:cursor-not-allowed">
+                             <i class="fas fa-arrow-left text-lg group-hover:-translate-x-1 transition-transform"></i>
+                         </button>
+                         <button id="nextBtn" class="group w-14 h-14 rounded-full glass flex items-center justify-center text-white hover:bg-primary hover:text-black transition-all duration-300 focus:outline-none disabled:opacity-30 disabled:cursor-not-allowed">
+                             <i class="fas fa-arrow-right text-lg group-hover:translate-x-1 transition-transform"></i>
+                         </button>
+                     </div>
+                </div>
+            </div>
+
+            <!-- Swiper Container -->
+            <div class="swiper project-swiper !overflow-visible select-none" data-aos="fade-up" data-aos-delay="200">
+                <div class="swiper-wrapper">
+                    
+                    <!-- Slide 1: Ice See -->
+                    <div class="swiper-slide">
+                        <div class="grid md:grid-cols-12 gap-8 lg:gap-16 items-center">
+                            <!-- Image Area -->
+                            <div class="md:col-span-7 lg:col-span-8 relative group">
+                                <div class="relative rounded-3xl overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] border border-white/10 aspect-video md:aspect-[16/10]">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-darker/80 to-transparent group-hover:opacity-0 transition duration-700 z-10"></div>
+                                    <img src="asset/ice.png" alt="Ice See" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-1000">
+                                </div>
+                                <!-- Decorative Glow -->
+                                <div class="absolute -inset-10 bg-primary/20 blur-[80px] -z-10 opacity-40 rounded-full group-hover:opacity-60 transition duration-700"></div>
+                            </div>
+
+                            <!-- Content Area -->
+                            <div class="md:col-span-5 lg:col-span-4 flex flex-col justify-center">
+                                 <span class="text-primary font-mono mb-4 tracking-[0.2em] text-sm uppercase flex items-center gap-2">
+                                    <span class="w-8 h-[1px] bg-primary"></span> Frontend Dev
+                                 </span>
+                                 <h3 class="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">Ice See <br> E-Commerce</h3>
+                                 <p class="text-slate-400 mb-8 leading-relaxed text-lg">
+                                     An Ice Cream sales platform with a modern and responsive interface. Designed for a refreshing shopping experience.
+                                 </p>
+                                 
+                                 <div class="flex flex-wrap gap-2 mb-10">
+                                     <span class="px-4 py-1.5 glass rounded-full text-xs font-medium text-slate-300 hover:border-primary/50 transition cursor-default">HTML</span>
+                                     <span class="px-4 py-1.5 glass rounded-full text-xs font-medium text-slate-300 hover:border-primary/50 transition cursor-default">CSS</span>
+                                     <span class="px-4 py-1.5 glass rounded-full text-xs font-medium text-slate-300 hover:border-primary/50 transition cursor-default">JavaScript</span>
+                                 </div>
+
+                                 <a href="https://kyz1-dev.github.io/Ice_see.github.io/" target="_blank" class="w-fit btn-shine px-8 py-3 bg-gradient-to-r from-primary to-yellow-400 text-black font-bold rounded-full transition transform hover:-translate-y-1 shadow-[0_0_20px_rgba(236,212,76,0.3)] hover:shadow-[0_0_30px_rgba(236,212,76,0.5)] flex items-center gap-2">
+                                     Visit Website <i class="fas fa-arrow-up-right-from-square"></i>
+                                 </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2: Portfolio V1 -->
+                    <div class="swiper-slide">
+                        <div class="grid md:grid-cols-12 gap-8 lg:gap-16 items-center">
+                            <!-- Image Area -->
+                            <div class="md:col-span-7 lg:col-span-8 relative group">
+                                <div class="relative rounded-3xl overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] border border-white/10 aspect-video md:aspect-[16/10]">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-darker/80 to-transparent group-hover:opacity-0 transition duration-700 z-10"></div>
+                                    <img src="asset/web.png" alt="Portfolio V1" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-1000">
+                                </div>
+                                <div class="absolute -inset-10 bg-blue-500/20 blur-[80px] -z-10 opacity-40 rounded-full group-hover:opacity-60 transition duration-700"></div>
+                            </div>
+
+                            <!-- Content Area -->
+                            <div class="md:col-span-5 lg:col-span-4 flex flex-col justify-center">
+                                 <span class="text-blue-400 font-mono mb-4 tracking-[0.2em] text-sm uppercase flex items-center gap-2">
+                                    <span class="w-8 h-[1px] bg-blue-400"></span> Web Design
+                                 </span>
+                                 <h3 class="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">Personal <br> Portfolio V1</h3>
+                                 <p class="text-slate-400 mb-8 leading-relaxed text-lg">
+                                     Initial portfolio design focused on simplicity. Built using Bootstrap 5 and classic AOS animations.
+                                 </p>
+                                 
+                                 <div class="flex flex-wrap gap-2 mb-10">
+                                     <span class="px-4 py-1.5 glass rounded-full text-xs font-medium text-slate-300 hover:border-blue-400/50 transition cursor-default">Bootstrap</span>
+                                     <span class="px-4 py-1.5 glass rounded-full text-xs font-medium text-slate-300 hover:border-blue-400/50 transition cursor-default">AOS</span>
+                                 </div>
+
+                                 <button disabled class="w-fit px-8 py-3 border border-white/20 bg-white/5 text-slate-400 font-bold rounded-full cursor-not-allowed flex items-center gap-2">
+                                     Legacy Project <i class="fas fa-archive text-xs"></i>
+                                 </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3: Inventory System -->
+                    <div class="swiper-slide">
+                        <div class="grid md:grid-cols-12 gap-8 lg:gap-16 items-center">
+                            <!-- Image Area -->
+                            <div class="md:col-span-7 lg:col-span-8 relative group">
+                                <div class="relative rounded-3xl overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] border border-white/10 aspect-video md:aspect-[16/10]">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-darker/80 to-transparent group-hover:opacity-0 transition duration-700 z-10"></div>
+                                    <div class="absolute top-4 right-4 z-20 px-4 py-1 bg-primary text-black font-bold text-xs rounded-full shadow-lg animate-pulse">COMING SOON</div>
+                                    <img src="asset/com.jpg" alt="Inventory" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-1000 grayscale group-hover:grayscale-0">
+                                </div>
+                                <div class="absolute -inset-10 bg-red-500/20 blur-[80px] -z-10 opacity-40 rounded-full group-hover:opacity-60 transition duration-700"></div>
+                            </div>
+
+                            <!-- Content Area -->
+                            <div class="md:col-span-5 lg:col-span-4 flex flex-col justify-center">
+                                 <span class="text-red-400 font-mono mb-4 tracking-[0.2em] text-sm uppercase flex items-center gap-2">
+                                    <span class="w-8 h-[1px] bg-red-400"></span> Fullstack
+                                 </span>
+                                 <h3 class="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight">Inventory <br> System</h3>
+                                 <p class="text-slate-400 mb-8 leading-relaxed text-lg">
+                                     Real-time inventory management application for business efficiency. Built using the modern TALL Stack architecture.
+                                 </p>
+                                 
+                                 <div class="flex flex-wrap gap-2 mb-10">
+                                     <span class="px-4 py-1.5 glass rounded-full text-xs font-medium text-slate-300 hover:border-red-400/50 transition cursor-default">Laravel</span>
+                                     <span class="px-4 py-1.5 glass rounded-full text-xs font-medium text-slate-300 hover:border-red-400/50 transition cursor-default">Livewire</span>
+                                     <span class="px-4 py-1.5 glass rounded-full text-xs font-medium text-slate-300 hover:border-red-400/50 transition cursor-default">Tailwind</span>
+                                 </div>
+
+                                 <button disabled class="w-fit px-8 py-3 bg-red-500/10 border border-red-500/30 text-red-400 font-bold rounded-full cursor-not-allowed flex items-center gap-2">
+                                     Coming Soon <i class="fas fa-clock text-xs"></i>
+                                 </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="py-20 relative overflow-hidden z-10">
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                
+                <!-- Contact Info -->
+                <div data-aos="fade-right">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Interested in <br> Working <span class="text-primary drop-shadow-[0_0_10px_rgba(236,212,76,0.5)]">Together?</span></h2>
+                    <p class="text-slate-400 text-lg mb-8">
+                        I am always open to discussing new web development projects or partnership opportunities.
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-4 group">
+                            <div class="w-14 h-14 glass rounded-full flex items-center justify-center text-primary text-2xl group-hover:scale-110 group-hover:border-primary/50 transition duration-300 shadow-[0_0_15px_rgba(236,212,76,0.1)]">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <span class="block text-sm text-slate-500">Email</span>
+                                <span class="text-white font-semibold group-hover:text-primary transition">kyzvvincent@gmail.com</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 group">
+                            <div class="w-14 h-14 glass rounded-full flex items-center justify-center text-primary text-2xl group-hover:scale-110 group-hover:border-primary/50 transition duration-300 shadow-[0_0_15px_rgba(236,212,76,0.1)]">
+                                <i class="fab fa-instagram"></i>
+                            </div>
+                            <div>
+                                <span class="block text-sm text-slate-500">Instagram</span>
+                                <a href="https://www.instagram.com/key_vincetnt_7_2_2_7__________/?hl=en" target="_blank" class="text-white font-semibold hover:text-primary transition">@key_vincetnt...</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form (Glass) -->
+                <div data-aos="fade-left" data-aos-delay="200">
+                    <div class="glass p-8 rounded-2xl shadow-2xl relative overflow-hidden group hover:border-primary/30 transition duration-500">
+                        <!-- Glow effect inside card -->
+                        <div class="absolute -top-10 -right-10 w-32 h-32 bg-primary/20 rounded-full blur-3xl group-hover:bg-primary/30 transition duration-500"></div>
+
+                        <h3 class="text-2xl font-bold text-white mb-6">Send Message</h3>
+
+                        <!-- Alerts -->
+                        <div class="my-Alert hidden bg-green-500/10 border border-green-500 text-green-400 p-4 rounded-lg mb-6 flex items-center gap-3 backdrop-blur-sm">
+                            <i class="fas fa-check-circle text-xl"></i>
+                            <span>Thank you! Your message has been sent.</span>
+                        </div>
+
+                        <form name="submit-to-google-sheet">
+                            <div class="mb-5 relative group/input">
+                                <label for="name" class="block text-sm font-medium text-slate-400 mb-1 group-focus-within/input:text-primary transition">Full Name</label>
+                                <input type="text" autocomplete="off" name="nama" id="name" required
+                                    class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition placeholder-slate-600 backdrop-blur-sm"
+                                    placeholder="Enter your name" >
+                            </div>
+
+                            <div class="mb-5 relative group/input">
+                                <label for="email" class="block text-sm font-medium text-slate-400 mb-1 group-focus-within/input:text-primary transition">Email</label>
+                                <input type="email" name="email" id="email" required
+                                    class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition placeholder-slate-600 backdrop-blur-sm"
+                                    placeholder="email@example.com" autocomplete="off">
+                            </div>
+
+                            <div class="mb-5 relative group/input">
+                                <label for="pesan" class="block text-sm font-medium text-slate-400 mb-1 group-focus-within/input:text-primary transition">Message</label>
+                                <textarea name="pesan" id="pesan" rows="4" required
+                                    class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition placeholder-slate-600 backdrop-blur-sm"
+                                    placeholder="Write your message here..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn-kirim btn-shine w-full bg-primary text-black font-bold py-3 px-6 rounded-lg transition-all transform hover:scale-[1.02] flex justify-center items-center gap-2 shadow-lg shadow-primary/20 hover:shadow-primary/40">
+                                Send Message <i class="fas fa-paper-plane ml-1"></i>
+                            </button>
+
+                            <button class="btn-load hidden w-full bg-primary/50 text-black font-bold py-3 px-6 rounded-lg cursor-not-allowed flex justify-center items-center gap-2" type="button" disabled>
+                                <div class="loader border-black border-t-transparent"></div>
+                                Loading...
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-darker py-8 border-t border-white/5 mt-20 relative z-10">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-slate-500 mb-2">
+                Created with <i class="fas fa-heart text-red-500 animate-pulse"></i> by <a href="https://www.instagram.com/key_vincetnt_7_2_2_7__________/?hl=en" target="_blank" class="text-white font-semibold hover:text-primary transition">key_vincetnt</a>
+            </p>
+            <p class="text-sm font-semibold text-slate-600">
+                &copy; 2024 Kayzen .dev. All Rights Reserved.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+
+    <script>
+        AOS.init({
+            once: false,
+            offset: 100,
+            duration: 800,
+            easing: 'ease-out-cubic',
+        });
+
+        // Script for Active Navigation Link on Scroll
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= (sectionTop - sectionHeight / 3)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(li => {
+                li.classList.remove('active');
+                if (li.getAttribute('href').includes(current)) {
+                    li.classList.add('active');
+                }
+            });
+        });
+
+        // Initialize Swiper for Projects
+        const slides = document.querySelectorAll('.swiper-slide');
+        const totalProjects = slides.length;
+        const counterEl = document.getElementById('projectCounter');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+
+        const swiper = new Swiper(".project-swiper", {
+            slidesPerView: 1,
+            spaceBetween: 50,
+            loop: false,
+            effect: 'fade', // Smooth Fade effect
+            fadeEffect: {
+                crossFade: true
+            },
+            speed: 800,
+            allowTouchMove: true,
+            on: {
+                slideChange: updateCounter
+            }
+        });
+
+        function updateCounter() {
+            const current = swiper.activeIndex + 1;
+            // Format number with leading zero (e.g., 01, 02)
+            const formattedCurrent = current.toString().padStart(2, '0');
+            const formattedTotal = totalProjects.toString().padStart(2, '0');
+            
+            counterEl.textContent = `${formattedCurrent} / ${formattedTotal}`;
+
+            // Toggle Disabled State
+            nextBtn.disabled = current === totalProjects;
+            prevBtn.disabled = current === 1;
+
+            nextBtn.classList.toggle("opacity-50", nextBtn.disabled);
+            nextBtn.classList.toggle("cursor-not-allowed", nextBtn.disabled);
+            prevBtn.classList.toggle("opacity-50", prevBtn.disabled);
+            prevBtn.classList.toggle("cursor-not-allowed", prevBtn.disabled);
+        }
+
+        // Connect Buttons to Swiper
+        nextBtn.addEventListener("click", () => swiper.slideNext());
+        prevBtn.addEventListener("click", () => swiper.slidePrev());
+
+        // Initialize Counter
+        updateCounter();
+    </script>
+
+    <!-- Typewriter Effect Script -->
+    <script>
+        const textElement = document.getElementById('typewriter-text');
+        const phrases = [
+            "Crafting High-Performance Web Applications.",
+            "Specializing in Laravel, Livewire & Tailwind CSS.",
+            "Building Scalable & Secure Digital Solutions."
+        ];
+        
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        let typeSpeed = 100;
+
+        function type() {
+            const currentPhrase = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                textElement.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+                typeSpeed = 50; // Faster deletion
+            } else {
+                textElement.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+                typeSpeed = 100; // Normal typing
+            }
+
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                // Finished typing phrase
+                isDeleting = true;
+                typeSpeed = 2000; // Pause at end
+            } else if (isDeleting && charIndex === 0) {
+                // Finished deleting
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 500; // Pause before new phrase
+            }
+
+            setTimeout(type, typeSpeed);
+        }
+
+        // Start typing loop
+        document.addEventListener('DOMContentLoaded', type);
+    </script>
+
+    <!-- Google Sheet Script Logic -->
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwQzr9G0PRtDmLQDP719Wgfic-xdrnFrnCl0feBYqSv1y0-l--dUewkG20tBgCX6k6Z/exec';
+        const form = document.forms['submit-to-google-sheet'];
+        const btnKirim = document.querySelector('.btn-kirim');
+        const btnLoad = document.querySelector('.btn-load');
+        const myAlert = document.querySelector('.my-Alert');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Toggle loading
+            btnLoad.classList.remove('hidden');
+            btnKirim.classList.add('hidden');
+            
+            fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+            .then(response => {
+                // Reset Loading
+                btnLoad.classList.add('hidden');
+                btnKirim.classList.remove('hidden');
+                // Show Alert
+                myAlert.classList.remove('hidden');
+                // Reset Form
+                form.reset();
+                console.log('Success!', response);
+                
+                // Hide alert after 3 seconds
+                setTimeout(() => {
+                    myAlert.classList.add('hidden');
+                }, 3000);
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                btnLoad.classList.add('hidden');
+                btnKirim.classList.remove('hidden');
+                alert("Failed to send message, please try again.");
+            });
+        });
+    </script>
+</body>
+</html>
